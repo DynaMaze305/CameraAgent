@@ -1,6 +1,8 @@
 services:
   prosody:
-    build: ./prosody
+    build: 
+      context: ./prosody
+      dockerfile: Dockerfile
     container_name: prosody
     restart: unless-stopped
     networks:
@@ -20,7 +22,9 @@ services:
     #   - PROSODY_ADMINS=admin@example.com
 
   agent:
-    build: .
+    build:
+      context: ./src
+      dockerfile: Dockerfile
     container_name: agent
     restart: unless-stopped
     networks:
@@ -37,6 +41,32 @@ services:
       - ./src:/app/src  # Map local src directory to /app/src in the container
     devices:
       - /dev/video0:/dev/video0  # Give access to the camera device
+    privileged: true
+
+  ur_agent:
+    build:
+      context: ./ur_robot
+      dockerfile: Dockerfile
+    container_name: ur-agent
+    profiles: ["ur"]
+    extra_hosts:
+      - "isc-coordinator.lan:192.168.88.250"
+      - "isc-coordinator2.lan:192.168.88.226"
+    environment:
+      XMPP_SERVER: ${XMPP_SERVER}
+      XMPP_PORT: ${XMPP_PORT}
+      XMPP_USERNAME: ${XMPP_USERNAME}
+      XMPP_PASSWORD: ${XMPP_PASSWORD}
+      XMPP_DOMAIN: ${XMPP_DOMAIN}
+      UR_ROBOT_IP: ${UR_ROBOT_IP}
+      UR_HOMEJ: ${UR_HOMEJ}
+      UR_WORK_POSEJ: ${UR_WORK_POSEJ}
+      UR_ABOVE_DISTANCE: ${UR_ABOVE_DISTANCE}
+      UR_PICK_DISTANCE: ${UR_PICK_DISTANCE}
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - ./ur_agent:/app/ur_agent
+      - ./ur_agent/urbasic:/app/urbasic
     privileged: true
 
 networks:

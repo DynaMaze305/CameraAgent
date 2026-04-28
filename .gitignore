@@ -7,3 +7,6 @@ prosody/prosody-data/*
 *.dat
 
 .python-versiong
+
+*.log
+.env
